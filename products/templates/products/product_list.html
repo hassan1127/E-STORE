@@ -1,0 +1,62 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shop</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .categories { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .categories a { padding: 6px 14px; border: 1px solid #ccc; border-radius: 20px; text-decoration: none; color: #333; }
+        .categories a.active { background: #333; color: white; }
+        .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .product-card { border: 1px solid #eee; border-radius: 8px; padding: 15px; }
+        .product-card h3 { margin: 0 0 8px; }
+        .price { font-weight: bold; color: #e44; font-size: 1.2em; }
+        .btn { display: inline-block; margin-top: 10px; padding: 8px 16px; background: #333; color: white; text-decoration: none; border-radius: 4px; }
+        nav { margin-bottom: 30px; }
+        nav a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'product_list' %}">🛍 Shop</a>
+        <a href="{% url 'cart_detail' %}">🛒 Cart</a>
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'order_list' %}">📦 My Orders</a>
+            <a href="{% url 'logout' %}">Logout ({{ request.user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </nav>
+
+    <h1>{% if selected_category %}{{ selected_category.name }}{% else %}All Products{% endif %}</h1>
+
+
+    <div class="categories">
+        <a href="{% url 'product_list' %}" class="{% if not selected_category %}active{% endif %}">All</a>
+        {% for category in categories %}
+            <a href="?category={{ category.slug }}" class="{% if selected_category == category %}active{% endif %}">
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+
+    <div class="products">
+        {% for product in products %}
+        <div class="product-card">
+            <h3>{{ product.name }}</h3>
+            <p>{{ product.description|truncatewords:15 }}</p>
+            <div class="price">${{ product.price }}</div>
+            <a href="{% url 'product_detail' product.slug %}" class="btn">View Details</a>
+        </div>
+        {% empty %}
+            <p>No products found.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
+

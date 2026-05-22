@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+    <style>
+        body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+        .order-card { border: 1px solid #eee; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .order-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .status { padding: 4px 10px; border-radius: 20px; background: #f0f0f0; font-size: 0.85em; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 6px; border-bottom: 1px solid #f5f5f5; }
+        .total { text-align: right; font-weight: bold; margin-top: 8px; }
+        nav a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'product_list' %}">🛍 Shop</a>
+        <a href="{% url 'cart_detail' %}">🛒 Cart</a>
+        <a href="{% url 'order_list' %}">📦 My Orders</a>
+    </nav>
+
+    <h1>My Orders</h1>
+
+    {% for order in orders %}
+    <div class="order-card">
+        <div class="order-header">
+            <strong>Order #{{ order.id }}</strong>
+            <span class="status">{{ order.get_status_display }}</span>
+            <span>{{ order.created_at|date:"M d, Y" }}</span>
+        </div>
+        <p>📍 {{ order.address }}</p>
+        <table>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>x{{ item.quantity }}</td>
+                <td>${{ item.get_total }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="total">Total: ${{ order.get_total }}</div>
+    </div>
+    {% empty %}
+        <p>No orders yet. <a href="{% url 'product_list' %}">Start shopping!</a></p>
+    {% endfor %}
+</body>
+</html>

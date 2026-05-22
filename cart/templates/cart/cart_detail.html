@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Cart</title>
+    <style>
+        body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f5f5f5; }
+        .total { font-size: 1.3em; font-weight: bold; text-align: right; margin-top: 20px; }
+        .btn { display: inline-block; padding: 8px 16px; background: #333; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; }
+        .btn-red { background: #e44; }
+        nav a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'product_list' %}">🛍 Shop</a>
+        <a href="{% url 'cart_detail' %}">🛒 Cart ({{ cart|length }})</a>
+    </nav>
+
+    <h1>Your Cart</h1>
+
+    {% if cart|length > 0 %}
+    <table>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th></th>
+        </tr>
+        {% for item in cart %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>${{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.total }}</td>
+            <td>
+                <form method="post" action="{% url 'cart_remove' item.product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-red">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="total">Total: ${{ cart.get_total }}</div>
+
+    <br>
+    <a href="{% url 'order_create' %}" class="btn">Checkout →</a>
+
+    {% else %}
+        <p>Your cart is empty. <a href="{% url 'product_list' %}">Continue shopping</a></p>
+    {% endif %}
+</body>
+</html>
